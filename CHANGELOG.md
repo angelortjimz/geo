@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Procedural platonic-solid primitives (octahedron, dodecahedron, tetrahedron) alongside the existing torus, torus knot, box, icosphere, cone, and cylinder.
+- Procedural terrain and water stage options: a deterministic flat-shaded dune field and a stylized reflective water plane, exposed in the World inspector.
+- Deterministic terrain module (`src/render/terrain.ts`) with focused tests for height stability and geometry displacement.
 - Initial client-only project scaffold with React, TypeScript, Vite, Three.js, and pnpm.
 - Strict TypeScript, ESLint, Prettier, Vitest, development, production-build, and preview configuration.
 - Responsive workspace shell with a scene-preview area, right-side composition panel, and full-width lower bar.
@@ -33,6 +36,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Reworked the art direction to the SGI 90s demo-reel aesthetic (The Future Sound of London's "Lifeforms" as north star), updating `AGENTS.md`, the roadmap, and the README, and retuning the starter scene to a chrome torus, emissive satellite, and wireframe dodecahedron above dusk water.
+- Bumped the scene document to version 4 with terrain and water floor kinds and octahedron, dodecahedron, and tetrahedron primitive kinds.
 - Bumped the scene document to version 3 with aspect-format, generation-sequence, and energy fields, added cone, cylinder, torus-knot, matte, and wireframe kinds, and taught the renderer to build all six primitives and selectively bloom glowing wireframes.
 - Generalized the fixed-study renderer into a config-driven renderer that builds, updates, and disposes arbitrary scene objects by stable id, applies world, floor, fog, lighting, camera, and finish settings in place, and selects between reflective and checkerboard floors without restarting the animation loop.
 - The five-second capture now records the current edited scene and locks scene editing with a visible note while capture is preparing, recording, or finalizing.

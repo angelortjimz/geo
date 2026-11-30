@@ -1,10 +1,10 @@
 # geo
 
-geo is a client-only, audio-played early-CGI scene composer. It combines sparse geometric forms, clean chrome and plastic materials, simple digital worlds, and autonomous motion with loudness, transient, and stereo reactivity.
+geo is a client-only, audio-played CGI scene composer. It combines geometric forms and artificial nature—terrain, water, and model-bank primitives—rendered with naive 90s lighting, with autonomous motion and loudness, transient, and stereo reactivity.
 
 The artwork is the scene—not a spectrum analyzer. The composition remains intentional during silence, while music adds breathing, springy impacts, and movement through stereo space.
 
-> **Current status:** Milestone 2, the blank scene editor, is implemented and verified in Chromium. Milestone 3 is in progress: the six-primitive and five-material library is implemented in the editor. Seeded generation, fullscreen and aspect controls, broader behavior tuning, and full-track export remain pending. See [`docs/roadmap.md`](docs/roadmap.md) for the approved plan.
+> **Current status:** Milestone 2, the blank scene editor, is implemented and verified in Chromium. Milestone 3 is in progress under a reworked SGI-era art direction: a nine-primitive library plus procedural terrain and water stages is implemented in the editor. Seeded generation, fullscreen and aspect controls, broader behavior tuning, and full-track export remain pending. See [`docs/roadmap.md`](docs/roadmap.md) for the approved plan.
 
 ## Requirements
 
@@ -43,15 +43,15 @@ The workspace opens with a blank stage and a welcome overlay offering **Start bl
 The session holds up to 12 objects with stable identities and generated names. The inspector has four views:
 
 - **Scene:** select, add, duplicate, and remove objects, and replace the session with a blank or starter scene. Replacement asks for inline confirmation when edits would be lost.
-- **Object:** torus, torus knot, box, icosphere, cone, or cylinder; detail and flat shading; position, rotation, and scale; chrome, glossy plastic, matte, emissive, or wireframe surfaces, with emission for emissive and wireframe; spin, float, orbit, and phase; and per-object loudness, transient, and stereo reactions.
-- **World:** solid or gradient backdrop; none, reflective, or checkerboard floor; fog; ambient, key, and fill lighting; and the spherical camera.
+- **Object:** torus, torus knot, box, icosphere, octahedron, dodecahedron, tetrahedron, cone, or cylinder; detail and flat shading; position, rotation, and scale; chrome, glossy plastic, matte, emissive, or wireframe surfaces, with emission for emissive and wireframe; spin, float, orbit, and phase; and per-object loudness, transient, and stereo reactions.
+- **World:** solid or gradient backdrop; none, reflective, checkerboard, terrain, or water floor; fog; ambient, key, and fill lighting; and the spherical camera.
 - **Finish:** exposure and selective bloom.
 
 Drag the canvas to orbit and scroll to zoom. The World view exposes the same camera values for keyboard use. Scene state is session-local: there is no `localStorage`, autosave, scene file, account, or upload.
 
 ### Starter scene
 
-The starter composition is a chrome torus above a softly reflective floor, a smaller emissive satellite, a pale cyan-to-lavender backdrop, and controlled cyan and lavender lighting. The chrome and floor stay sharp while a separate bloom layer gives the satellite a restrained glow.
+The starter composition is a chrome torus and an emissive satellite above reflective water at dusk, a wireframe dodecahedron hero, a deep indigo-to-violet backdrop, and controlled cool cyan and violet lighting. The chrome and floor stay sharp while a separate bloom layer gives the satellite a restrained glow.
 
 The torus rotates, floats, and turns slowly on its own. The satellite follows an orbit and the camera drifts subtly. These baseline movements continue while audio is paused or silent, so the scene never depends on sound to remain a composition.
 
@@ -80,7 +80,7 @@ The renderer, audio graph, animation frames, event subscriptions, recording stre
 ## Current limitations
 
 - Milestone 3 remains in progress. Seeded generation, selected-object mutation, viewport picking, transform gizmos, fullscreen preview, and aspect-format controls are not implemented yet.
-- The expanded six-primitive and five-material library still needs browser visual verification across representative compositions; automated rendering and normalization tests pass.
+- The expanded nine-primitive and five-material library, plus terrain and water, still needs browser visual verification across representative compositions; automated rendering and normalization tests pass. Terrain and water are a first pass to be improved later.
 - Capture is a five-second technical spike, not the full-track exporter. It captures in real time from the current playhead and always stops after five seconds.
 - MP4 recording depends on desktop Chromium's `MediaRecorder`, WebGL canvas capture, and H.264/AAC codec support. Other browsers and very slow software-only GPU rendering are not verified capture targets and may drop video frames.
 - Scene state is session-local. There is no autosave, project file, account, backend, or persistence.

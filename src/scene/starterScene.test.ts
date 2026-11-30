@@ -8,7 +8,7 @@ describe('blank scene', () => {
   it('starts with no objects and a valid stage', () => {
     const scene = createBlankScene()
 
-    expect(scene.version).toBe(3)
+    expect(scene.version).toBe(4)
     expect(scene.objectSequence).toBe(0)
     expect(scene.generationSequence).toBe(0)
     expect(scene.canvas).toEqual(DEFAULT_CANVAS)
@@ -25,17 +25,26 @@ describe('starter scene', () => {
   it('is ordinary configuration with stable identities', () => {
     const scene = createStarterScene()
 
-    expect(scene.objects.map((object) => object.id)).toEqual(['object-1', 'object-2'])
+    expect(scene.objects.map((object) => object.id)).toEqual(['object-1', 'object-2', 'object-3'])
     expect(scene.objects.map((object) => object.name)).toEqual([
       'Chrome torus',
       'Emissive satellite',
+      'Wireframe dodecahedron',
     ])
-    expect(scene.objectSequence).toBe(2)
+    expect(scene.objectSequence).toBe(3)
     expect(normalizeSceneConfig(scene)).toEqual(scene)
   })
 
+  it('uses the SGI-era dusk palette and artificial-nature stage', () => {
+    const scene = createStarterScene()
+
+    expect(scene.world.backdrop.type).toBe('gradient')
+    expect(scene.world.floor.type).toBe('water')
+    expect(scene.world.lighting.keyColor).not.toBe('#ffffff')
+  })
+
   it('demonstrates every initial signal through per-object reactions', () => {
-    const [hero, satellite] = createStarterScene().objects
+    const [hero, satellite, wireframe] = createStarterScene().objects
 
     expect(hero.motion.spin).toBeGreaterThan(0)
     expect(hero.reaction.breathe).toBeGreaterThan(0)
@@ -46,6 +55,8 @@ describe('starter scene', () => {
     expect(satellite.reaction.energy).toBeGreaterThan(0)
     expect(satellite.reaction.drift).toBeGreaterThan(0)
     expect(satellite.reaction.expand).toBeGreaterThan(0)
+    expect(wireframe.form.primitive).toBe('dodecahedron')
+    expect(wireframe.material.kind).toBe('wireframe')
   })
 
   it('frames the composition like the fixed study', () => {

@@ -20,8 +20,10 @@ import type {
   SceneConfig,
   SceneObjectConfig,
   SolidBackdropConfig,
+  TerrainFloorConfig,
   TransformConfig,
   Vector3Tuple,
+  WaterFloorConfig,
   WorldConfig,
 } from './sceneConfig'
 import { MATERIAL_KINDS, PRIMITIVE_KINDS, PRIMITIVE_LABELS, SCENE_VERSION } from './sceneConfig'
@@ -45,6 +47,8 @@ import {
   DEFAULT_REFLECTIVE_FLOOR,
   DEFAULT_SEED,
   DEFAULT_SOLID_COLOR,
+  DEFAULT_TERRAIN_FLOOR,
+  DEFAULT_WATER_FLOOR,
   DEFAULT_WIREFRAME_COLOR,
   getMaterialEmissionDefault,
 } from './sceneDefaults'
@@ -87,6 +91,9 @@ import {
   SEED_RANGE,
   SPIN_RANGE,
   STRIKE_RANGE,
+  TERRAIN_DETAIL_RANGE,
+  TERRAIN_HEIGHT_RANGE,
+  WATER_WAVE_RANGE,
   clampInteger,
   clampNumber,
   clampOrderedPair,
@@ -285,6 +292,45 @@ export function normalizeCheckerFloor(floor: CheckerFloorConfig): CheckerFloorCo
   }
 }
 
+export function normalizeTerrainFloor(floor: TerrainFloorConfig): TerrainFloorConfig {
+  const fade = clampOrderedPair(
+    floor.fadeStart,
+    floor.fadeEnd,
+    FLOOR_FADE_START_RANGE,
+    FLOOR_FADE_END_RANGE,
+    0.5,
+  )
+
+  return {
+    type: 'terrain',
+    color: sanitizeColor(floor.color, DEFAULT_TERRAIN_FLOOR.color),
+    size: clampNumber(floor.size, FLOOR_SIZE_RANGE, DEFAULT_TERRAIN_FLOOR.size),
+    height: clampNumber(floor.height, TERRAIN_HEIGHT_RANGE, DEFAULT_TERRAIN_FLOOR.height),
+    detail: clampInteger(floor.detail, TERRAIN_DETAIL_RANGE, DEFAULT_TERRAIN_FLOOR.detail),
+    fadeStart: fade.start,
+    fadeEnd: fade.end,
+  }
+}
+
+export function normalizeWaterFloor(floor: WaterFloorConfig): WaterFloorConfig {
+  const fade = clampOrderedPair(
+    floor.fadeStart,
+    floor.fadeEnd,
+    FLOOR_FADE_START_RANGE,
+    FLOOR_FADE_END_RANGE,
+    0.5,
+  )
+
+  return {
+    type: 'water',
+    color: sanitizeColor(floor.color, DEFAULT_WATER_FLOOR.color),
+    size: clampNumber(floor.size, FLOOR_SIZE_RANGE, DEFAULT_WATER_FLOOR.size),
+    wave: clampNumber(floor.wave, WATER_WAVE_RANGE, DEFAULT_WATER_FLOOR.wave),
+    fadeStart: fade.start,
+    fadeEnd: fade.end,
+  }
+}
+
 export function normalizeFloor(floor: FloorConfig): FloorConfig {
   switch (floor.type) {
     case 'none':
@@ -293,6 +339,10 @@ export function normalizeFloor(floor: FloorConfig): FloorConfig {
       return normalizeReflectiveFloor(floor)
     case 'checker':
       return normalizeCheckerFloor(floor)
+    case 'terrain':
+      return normalizeTerrainFloor(floor)
+    case 'water':
+      return normalizeWaterFloor(floor)
   }
 }
 

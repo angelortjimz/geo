@@ -63,12 +63,15 @@ import {
   getMaterialKey,
   shouldMaterialBloom,
 } from './objectFactory'
+import { createTerrainGeometry } from './terrain'
 import {
   createBackdropTexture,
   createCheckerFloorShader,
   createContactShadowTexture,
   createEnvironmentTexture,
   createSoftFloorShader,
+  createTerrainFloorShader,
+  createWaterFloorShader,
   getBackdropHorizonColor,
 } from './sceneTextures'
 
@@ -121,6 +124,8 @@ interface FloorRuntime {
   readonly mesh: Mesh
   readonly material: ShaderMaterial
   readonly reflector: Reflector | null
+  /** Geometry-affecting parameters, used to rebuild terrain in place. */
+  signature: string
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -470,6 +475,9 @@ export class SceneRenderer {
 
     this.syncAudioRevision()
     this.clock += safeDelta
+    if (this.floor?.kind === 'water') {
+      setNumberUniform(this.floor.material, 'time', this.clock)
+    }
     this.engine.readStereoTimeDomainData(this.leftSamples, this.rightSamples)
     const features = this.extractor.process(this.leftSamples, this.rightSamples, safeDelta)
 
@@ -798,20 +806,57 @@ export class SceneRenderer {
       }
 
       this.addFloorMesh(reflector, floor.size)
-      return { kind: 'reflective', mesh: reflector, material, reflector }
+      return { kind: 'reflective', mesh: reflector, material, reflector, signature: '' }
     }
 
-    const shader = createCheckerFloorShader(floor, horizonColor)
-    const material = new ShaderMaterial({
-      name: shader.name,
-      uniforms: shader.uniforms,
-      vertexShader: shader.vertexShader,
-      fragmentShader: shader.fragmentShader,
-    })
-    const mesh = new Mesh(new PlaneGeometry(1, 1), material)
-    this.addFloorMesh(mesh, floor.size)
+    if (floor.type === 'checker') {
+      const shader = createCheckerFloorShader(floor, horizonColor)
+      const material = new ShaderMaterial({
+        name: shader.name,
+        uniforms: shader.uniforms,
+        vertexShader: shader.vertexShader,
+        fragmentShader: shader.fragmentShader,
+      })
+      const mesh = new Mesh(new PlaneGeometry(1, 1), material)
+      this.addFloorMesh(mesh, floor.size)
 
-    return { kind: 'checker', mesh, material, reflector: null }
+      return { kind: 'checker', mesh, material, reflector: null, signature: '' }
+    }
+
+    if (floor.type === 'terrain') {
+      const shader = createTerrainFloorShader(floor, horizonColor)
+      const material = new ShaderMaterial({
+        name: shader.name,
+        uniforms: shader.uniforms,
+        vertexShader: shader.vertexShader,
+        fragmentShader: shader.fragmentShader,
+      })
+      const mesh = new Mesh(createTerrainGeometry(floor.size, floor.detail, floor.height), material)
+      this.scene.add(mesh)
+
+      const signature = `${floor.size}:${floor.detail}:${floor.height}`
+      return { kind: 'terrain', mesh, material, reflector: null, signature }
+    }
+
+    const shader = createWaterFloorShader(floor, horizonColor)
+    const reflector = new Reflector(new PlaneGeometry(1, 1), {
+      clipBias: 0.003,
+      textureWidth: REFLECTION_TEXTURE_SIZE,
+      textureHeight: REFLECTION_TEXTURE_SIZE,
+      color: floor.color,
+      multisample: 0,
+      shader,
+    })
+
+    const material = reflector.material
+    if (!(material instanceof ShaderMaterial)) {
+      reflector.geometry.dispose()
+      reflector.dispose()
+      throw new Error('The water floor did not create a shader material.')
+    }
+
+    this.addFloorMesh(reflector, floor.size)
+    return { kind: 'water', mesh: reflector, material, reflector, signature: '' }
   }
 
   private addFloorMesh(mesh: Mesh, size: number): void {
@@ -822,19 +867,41 @@ export class SceneRenderer {
   }
 
   private updateFloor(runtime: FloorRuntime, floor: ActiveFloorConfig, horizonColor: string): void {
-    runtime.mesh.scale.set(floor.size, floor.size, 1)
     setColorUniform(runtime.material, 'horizonColor', horizonColor)
     setNumberUniform(runtime.material, 'fadeStart', floor.fadeStart)
     setNumberUniform(runtime.material, 'fadeEnd', floor.fadeEnd)
 
     if (runtime.kind === 'reflective' && floor.type === 'reflective') {
+      runtime.mesh.scale.set(floor.size, floor.size, 1)
       setColorUniform(runtime.material, 'color', floor.color)
       return
     }
 
     if (runtime.kind === 'checker' && floor.type === 'checker') {
+      runtime.mesh.scale.set(floor.size, floor.size, 1)
       setColorUniform(runtime.material, 'lightColor', floor.lightColor)
       setColorUniform(runtime.material, 'darkColor', floor.darkColor)
+      return
+    }
+
+    if (runtime.kind === 'terrain' && floor.type === 'terrain') {
+      // Terrain geometry is built at full size, so size/detail/height changes
+      // rebuild it rather than scaling it.
+      const signature = `${floor.size}:${floor.detail}:${floor.height}`
+      if (signature !== runtime.signature) {
+        const geometry = createTerrainGeometry(floor.size, floor.detail, floor.height)
+        runtime.mesh.geometry.dispose()
+        runtime.mesh.geometry = geometry
+        runtime.signature = signature
+      }
+      setColorUniform(runtime.material, 'color', floor.color)
+      return
+    }
+
+    if (runtime.kind === 'water' && floor.type === 'water') {
+      runtime.mesh.scale.set(floor.size, floor.size, 1)
+      setColorUniform(runtime.material, 'color', floor.color)
+      setNumberUniform(runtime.material, 'wave', floor.wave)
     }
   }
 

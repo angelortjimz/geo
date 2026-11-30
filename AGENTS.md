@@ -1,12 +1,12 @@
 # geo
 
-geo is a client-only, audio-played early-CGI scene composer. Users build sparse, clean 3D compositions from geometric primitives, stylized materials, simple worlds, and autonomous motion. Loudness, transients, and stereo space perform the scene; the scene itself—not an audio analysis display—is the artwork.
+geo is a client-only, audio-played CGI scene composer. Users build uncanny, SGI-era compositions that mix geometric forms with artificial nature—terrain, water, and model-bank primitives rendered with naive 90s lighting. Loudness, transients, and stereo space perform the scene; the scene itself—not an audio analysis display—is the artwork.
 
 Read `docs/roadmap.md` before changing scope. Implement only the current milestone unless the user explicitly requests otherwise.
 
-Current status: Milestone 1 (fixed visual study and five-second WebGL capture spike) and Milestone 2 (blank scene editor) are implemented and verified. Milestone 3, creative and performance polish, is in progress; the six-primitive and five-material library is implemented in the inspector and renderer. Seeded generation, fullscreen and aspect controls, broader behavior tuning, profiling, and release hardening remain. Full-track export remains Milestone 4.
+Current status: Milestone 1 (fixed visual study and five-second WebGL capture spike) and Milestone 2 (blank scene editor) are implemented and verified. Milestone 3, creative and performance polish, is in progress under a reworked SGI-era art direction (see the aesthetic rules below): a nine-primitive library including platonic solids, plus procedural terrain and water stages, is implemented in the inspector and renderer. Terrain and water are a deliberate first pass and will be improved later. Seeded generation, fullscreen and aspect controls, broader behavior tuning, profiling, and release hardening remain. Full-track export remains Milestone 4.
 
-Do not add full-export, generation, fullscreen/aspect-format, or polish scope until the corresponding milestone is authorized.
+Do not add full-export, seeded generation, fullscreen/aspect-format, custom model import, or polish scope until the corresponding milestone is authorized.
 
 ## Non-Negotiable Rules
 
@@ -22,8 +22,9 @@ Do not add full-export, generation, fullscreen/aspect-format, or polish scope un
 
 ### Aesthetic
 
-- Prioritize clean early-CGI aesthetics: geometric forms, chrome and glossy plastic, sparse compositions, gradients, fog, simple floors, controlled light, and selective bloom.
-- Do not rely on heavy glitch, RGB separation, constant grain, aggressive pixelation, or retro-interface decoration.
+- Prioritize the SGI 90s demo-reel aesthetic (north star: The Future Sound of London's "Lifeforms"): uncanny mixes of geometric forms and artificial nature—terrain, water, and model-bank primitives—lit with hard, naive early-90s lighting, spanning a range from airy to dark twilight.
+- The naive look comes from shading, geometry, lighting, and composition—not from slapping grain, scanlines, or other filters over a modern render. Do not rely on heavy glitch, RGB separation, constant grain, aggressive pixelation, or retro-interface decoration.
+- Procedural terrain and water are approved first-pass stages. Richer seed-driven terrain generation and water surface detail (fresnel, animated normals) are planned improvements, not current scope.
 - A composition must remain visually intentional while paused and during silence. Autonomous base motion continues at a restrained baseline; audio adds energy.
 - Never display spectra, waveforms, frequency axes, analyzer bars, or audio-analysis diagnostics as artwork.
 - Bloom must stay selective and restrained. Do not wash out materials or make every surface emissive.

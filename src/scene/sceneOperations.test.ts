@@ -59,17 +59,17 @@ describe('scene object operations', () => {
   it('duplicates an object beside its source with a new identity', () => {
     const source = createStarterScene()
     const scene = duplicateObject(source, 'object-1')
-    const copy = scene.objects[2]
+    const copy = scene.objects[3]
 
-    expect(scene.objectSequence).toBe(3)
-    expect(copy.id).toBe('object-3')
-    expect(copy.name).toBe('Torus 3')
+    expect(scene.objectSequence).toBe(4)
+    expect(copy.id).toBe('object-4')
+    expect(copy.name).toBe('Torus 4')
     expect(copy.transform.position[0]).toBeCloseTo(source.objects[0].transform.position[0] + 0.5)
     expect(copy.transform.position[2]).toBeCloseTo(source.objects[0].transform.position[2] + 0.5)
     expect(copy.form).toEqual(source.objects[0].form)
     expect(copy.motion).toEqual(source.objects[0].motion)
     expect(copy.reaction).toEqual(source.objects[0].reaction)
-    expect(source.objects).toHaveLength(2)
+    expect(source.objects).toHaveLength(3)
   })
 
   it('ignores duplicate and remove requests for unknown ids', () => {
@@ -83,10 +83,10 @@ describe('scene object operations', () => {
     const scene = createStarterScene()
     const removed = removeObject(scene, 'object-1')
 
-    expect(removed.objects).toHaveLength(1)
+    expect(removed.objects).toHaveLength(2)
     expect(removed.objects[0]).toBe(scene.objects[1])
     expect(removed.objectSequence).toBe(scene.objectSequence)
-    expect(scene.objects).toHaveLength(2)
+    expect(scene.objects).toHaveLength(3)
   })
 
   it('patches one object immutably and keeps composed identity', () => {

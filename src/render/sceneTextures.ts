@@ -4,6 +4,8 @@ import type {
   CheckerFloorConfig,
   GradientBackdropConfig,
   ReflectiveFloorConfig,
+  TerrainFloorConfig,
+  WaterFloorConfig,
 } from '../scene/sceneConfig'
 
 export interface SoftFloorShader {
@@ -29,6 +31,35 @@ export interface CheckerFloorShader {
     horizonColor: { value: Color }
     fadeStart: { value: number }
     fadeEnd: { value: number }
+  }
+  vertexShader: string
+  fragmentShader: string
+}
+
+export interface TerrainFloorShader {
+  name: string
+  uniforms: {
+    color: { value: Color }
+    horizonColor: { value: Color }
+    fadeStart: { value: number }
+    fadeEnd: { value: number }
+  }
+  vertexShader: string
+  fragmentShader: string
+}
+
+export interface WaterFloorShader {
+  name: string
+  uniforms: {
+    color: { value: Color }
+    horizonColor: { value: Color }
+    tDiffuse: { value: Texture | null }
+    textureMatrix: { value: Matrix4 | null }
+    texelSize: { value: Vector2 }
+    fadeStart: { value: number }
+    fadeEnd: { value: number }
+    time: { value: number }
+    wave: { value: number }
   }
   vertexShader: string
   fragmentShader: string
@@ -227,6 +258,139 @@ export function createCheckerFloorShader(
         vec3 surface = mix(darkColor, lightColor, checker);
         float distanceFade = smoothstep(fadeStart, fadeEnd, length(vWorldPosition.xz));
         gl_FragColor = vec4(mix(surface, horizonColor, distanceFade), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  }
+}
+
+/**
+ * Flat-shaded terrain surface. Faceted normals are recovered from screen-space
+ * derivatives so the displaced dunes read as low-poly without per-vertex
+ * normal bookkeeping.
+ */
+export function createTerrainFloorShader(
+  floor: TerrainFloorConfig,
+  horizonColor: string,
+): TerrainFloorShader {
+  return {
+    name: 'GeoTerrainFloorShader',
+    uniforms: {
+      color: { value: new Color(floor.color) },
+      horizonColor: { value: new Color(horizonColor) },
+      fadeStart: { value: floor.fadeStart },
+      fadeEnd: { value: floor.fadeEnd },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPosition;
+
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+
+      void main() {
+        vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 color;
+      uniform vec3 horizonColor;
+      uniform float fadeStart;
+      uniform float fadeEnd;
+      varying vec3 vWorldPosition;
+
+      #include <logdepthbuf_pars_fragment>
+
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec3 normal = normalize(cross(dFdx(vWorldPosition), dFdy(vWorldPosition)));
+        if (normal.y < 0.0) {
+          normal = -normal;
+        }
+        vec3 lightDirection = normalize(vec3(4.0, 7.0, 5.0));
+        float diffuse = clamp(dot(normal, lightDirection), 0.0, 1.0);
+        vec3 surface = color * (0.35 + 0.75 * diffuse);
+        float distanceFade = smoothstep(fadeStart, fadeEnd, length(vWorldPosition.xz));
+        gl_FragColor = vec4(mix(surface, horizonColor, distanceFade), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  }
+}
+
+/**
+ * Stylized reflective water. It reuses the reflective floor's scene-reflection
+ * tap with a subtle animated ripple distortion. Fresnel, animated normal maps,
+ * and height-driven waves are a planned improvement.
+ */
+export function createWaterFloorShader(
+  floor: WaterFloorConfig,
+  horizonColor: string,
+): WaterFloorShader {
+  return {
+    name: 'GeoWaterFloorShader',
+    uniforms: {
+      color: { value: new Color(floor.color) },
+      horizonColor: { value: new Color(horizonColor) },
+      tDiffuse: { value: null },
+      textureMatrix: { value: null },
+      texelSize: { value: new Vector2(1 / 512, 1 / 512) },
+      fadeStart: { value: floor.fadeStart },
+      fadeEnd: { value: floor.fadeEnd },
+      time: { value: 0 },
+      wave: { value: floor.wave },
+    },
+    vertexShader: /* glsl */ `
+      uniform mat4 textureMatrix;
+      varying vec4 vUv;
+      varying vec3 vWorldPosition;
+
+      #include <common>
+      #include <logdepthbuf_pars_vertex>
+
+      void main() {
+        vUv = textureMatrix * vec4(position, 1.0);
+        vWorldPosition = (modelMatrix * vec4(position, 1.0)).xyz;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        #include <logdepthbuf_vertex>
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 color;
+      uniform vec3 horizonColor;
+      uniform sampler2D tDiffuse;
+      uniform vec2 texelSize;
+      uniform float fadeStart;
+      uniform float fadeEnd;
+      uniform float time;
+      uniform float wave;
+      varying vec4 vUv;
+      varying vec3 vWorldPosition;
+
+      #include <logdepthbuf_pars_fragment>
+
+      void main() {
+        #include <logdepthbuf_fragment>
+        vec2 uv = vUv.xy / vUv.w;
+        float ripple = wave * 0.012;
+        uv += vec2(
+          sin(vWorldPosition.x * 0.35 + time * 1.2) * ripple,
+          cos(vWorldPosition.z * 0.35 + time * 0.9) * ripple
+        );
+        vec3 reflected = texture2D(tDiffuse, uv).rgb * 0.55;
+        reflected += texture2D(tDiffuse, uv + vec2(texelSize.x * 2.5, 0.0)).rgb * 0.125;
+        reflected += texture2D(tDiffuse, uv - vec2(texelSize.x * 2.5, 0.0)).rgb * 0.125;
+        reflected += texture2D(tDiffuse, uv + vec2(0.0, texelSize.y * 2.5)).rgb * 0.125;
+        reflected += texture2D(tDiffuse, uv - vec2(0.0, texelSize.y * 2.5)).rgb * 0.125;
+
+        vec3 waterImage = mix(reflected, color, 0.55);
+        float sparkle = 0.5 + 0.5 * sin(vWorldPosition.x * 0.8 + vWorldPosition.z * 0.6 + time * 2.0);
+        waterImage += color * sparkle * wave * 0.08;
+        float distanceFade = smoothstep(fadeStart, fadeEnd, length(vWorldPosition.xz));
+        gl_FragColor = vec4(mix(waterImage, horizonColor, distanceFade), 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }

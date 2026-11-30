@@ -9,11 +9,14 @@ import type {
   LightingConfig,
   SceneConfig,
 } from '../../scene/sceneConfig'
+import { FLOOR_LABELS } from '../../scene/sceneConfig'
 import {
   DEFAULT_CHECKER_FLOOR,
   DEFAULT_GRADIENT_BACKDROP,
   DEFAULT_LINEAR_FOG,
   DEFAULT_REFLECTIVE_FLOOR,
+  DEFAULT_TERRAIN_FLOOR,
+  DEFAULT_WATER_FLOOR,
 } from '../../scene/sceneDefaults'
 import {
   AMBIENT_INTENSITY_RANGE,
@@ -29,6 +32,9 @@ import {
   FOG_FAR_RANGE,
   FOG_NEAR_RANGE,
   LIGHT_INTENSITY_RANGE,
+  TERRAIN_DETAIL_RANGE,
+  TERRAIN_HEIGHT_RANGE,
+  WATER_WAVE_RANGE,
 } from '../../scene/sceneLimits'
 import { ColorField, SelectField, SliderField, Vector3Field } from './fields'
 import { formatDegrees, formatUnits } from './formatters'
@@ -38,11 +44,9 @@ const BACKDROP_OPTIONS: readonly { value: BackdropKind; label: string }[] = [
   { value: 'solid', label: 'Solid color' },
 ]
 
-const FLOOR_OPTIONS: readonly { value: FloorKind; label: string }[] = [
-  { value: 'none', label: 'None' },
-  { value: 'reflective', label: 'Reflective' },
-  { value: 'checker', label: 'Checkerboard' },
-]
+const FLOOR_OPTIONS: readonly { value: FloorKind; label: string }[] = (
+  ['none', 'reflective', 'checker', 'terrain', 'water'] as const
+).map((value) => ({ value, label: FLOOR_LABELS[value] }))
 
 const FOG_OPTIONS: readonly { value: FogKind; label: string }[] = [
   { value: 'none', label: 'None' },
@@ -88,6 +92,10 @@ function createFloor(kind: FloorKind, current: FloorConfig): FloorConfig {
       return { ...DEFAULT_REFLECTIVE_FLOOR, ...distances }
     case 'checker':
       return { ...DEFAULT_CHECKER_FLOOR, ...distances }
+    case 'terrain':
+      return { ...DEFAULT_TERRAIN_FLOOR, ...distances }
+    case 'water':
+      return { ...DEFAULT_WATER_FLOOR, ...distances }
   }
 }
 
@@ -233,6 +241,57 @@ export function WorldPanel({
                 onChange={(darkColor) => onSetFloor({ ...floor, darkColor })}
               />
               <FloorDistanceFields floor={floor} onChange={onSetFloor} />
+            </>
+          )}
+
+          {floor.type === 'terrain' && (
+            <>
+              <ColorField
+                label="Ground color"
+                value={floor.color}
+                onChange={(color) => onSetFloor({ ...floor, color })}
+              />
+              <SliderField
+                label="Height"
+                value={floor.height}
+                range={TERRAIN_HEIGHT_RANGE}
+                step={0.05}
+                format={formatUnits}
+                onChange={(height) => onSetFloor({ ...floor, height })}
+              />
+              <SliderField
+                label="Detail"
+                value={floor.detail}
+                range={TERRAIN_DETAIL_RANGE}
+                step={4}
+                onChange={(detail) => onSetFloor({ ...floor, detail })}
+              />
+              <FloorDistanceFields floor={floor} onChange={onSetFloor} />
+              <p className="field-hint">
+                Procedural dunes; seed-driven generation and richer silhouettes are planned.
+              </p>
+            </>
+          )}
+
+          {floor.type === 'water' && (
+            <>
+              <ColorField
+                label="Water color"
+                value={floor.color}
+                onChange={(color) => onSetFloor({ ...floor, color })}
+              />
+              <SliderField
+                label="Waves"
+                value={floor.wave}
+                range={WATER_WAVE_RANGE}
+                step={0.05}
+                format={formatUnits}
+                onChange={(wave) => onSetFloor({ ...floor, wave })}
+              />
+              <FloorDistanceFields floor={floor} onChange={onSetFloor} />
+              <p className="field-hint">
+                Stylized reflection; fresnel and animated surface detail are planned.
+              </p>
             </>
           )}
         </section>

@@ -15,6 +15,8 @@ import {
   DEFAULT_OBJECT_REACTION,
   DEFAULT_REFLECTIVE_FLOOR,
   DEFAULT_SEED,
+  DEFAULT_TERRAIN_FLOOR,
+  DEFAULT_WATER_FLOOR,
   DEFAULT_WIREFRAME_EMISSION,
   getMaterialEmissionDefault,
 } from './sceneDefaults'
@@ -51,6 +53,9 @@ import {
   SEED_RANGE,
   SPIN_RANGE,
   STRIKE_RANGE,
+  TERRAIN_DETAIL_RANGE,
+  TERRAIN_HEIGHT_RANGE,
+  WATER_WAVE_RANGE,
   type NumericRange,
 } from './sceneLimits'
 import { createObjectConfig } from './sceneOperations'
@@ -93,6 +98,15 @@ describe('canonical scene defaults', () => {
     expectInRange(DEFAULT_CHECKER_FLOOR.size, FLOOR_SIZE_RANGE)
     expectInRange(DEFAULT_CHECKER_FLOOR.fadeStart, FLOOR_FADE_START_RANGE)
     expectInRange(DEFAULT_CHECKER_FLOOR.fadeEnd, FLOOR_FADE_END_RANGE)
+    expectInRange(DEFAULT_TERRAIN_FLOOR.size, FLOOR_SIZE_RANGE)
+    expectInRange(DEFAULT_TERRAIN_FLOOR.height, TERRAIN_HEIGHT_RANGE)
+    expectInRange(DEFAULT_TERRAIN_FLOOR.detail, TERRAIN_DETAIL_RANGE)
+    expectInRange(DEFAULT_TERRAIN_FLOOR.fadeStart, FLOOR_FADE_START_RANGE)
+    expectInRange(DEFAULT_TERRAIN_FLOOR.fadeEnd, FLOOR_FADE_END_RANGE)
+    expectInRange(DEFAULT_WATER_FLOOR.size, FLOOR_SIZE_RANGE)
+    expectInRange(DEFAULT_WATER_FLOOR.wave, WATER_WAVE_RANGE)
+    expectInRange(DEFAULT_WATER_FLOOR.fadeStart, FLOOR_FADE_START_RANGE)
+    expectInRange(DEFAULT_WATER_FLOOR.fadeEnd, FLOOR_FADE_END_RANGE)
     expectInRange(DEFAULT_LINEAR_FOG.near, FOG_NEAR_RANGE)
     expectInRange(DEFAULT_LINEAR_FOG.far, FOG_FAR_RANGE)
     expectInRange(DEFAULT_LIGHTING.ambientIntensity, AMBIENT_INTENSITY_RANGE)

@@ -38,7 +38,14 @@ describe('object factory', () => {
     lowIcosahedron.dispose()
     highIcosahedron.dispose()
 
-    for (const primitive of ['torusKnot', 'cone', 'cylinder'] as const) {
+    for (const primitive of [
+      'torusKnot',
+      'cone',
+      'cylinder',
+      'octahedron',
+      'dodecahedron',
+      'tetrahedron',
+    ] as const) {
       const low = createPrimitiveGeometry({ primitive, detail: 1, flatShading: false })
       const high = createPrimitiveGeometry({ primitive, detail: 4, flatShading: false })
       expect(high.getAttribute('position').count).toBeGreaterThan(

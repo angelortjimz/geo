@@ -13,6 +13,8 @@ import type {
   ReactionConfig,
   ReflectiveFloorConfig,
   SceneCanvasConfig,
+  TerrainFloorConfig,
+  WaterFloorConfig,
   WorldConfig,
 } from './sceneConfig'
 
@@ -98,6 +100,25 @@ export const DEFAULT_CHECKER_FLOOR: CheckerFloorConfig = {
   size: 80,
   fadeStart: 6,
   fadeEnd: 28,
+}
+
+export const DEFAULT_TERRAIN_FLOOR: TerrainFloorConfig = {
+  type: 'terrain',
+  color: '#8d97a6',
+  size: 80,
+  height: 1.6,
+  detail: 40,
+  fadeStart: 10,
+  fadeEnd: 40,
+}
+
+export const DEFAULT_WATER_FLOOR: WaterFloorConfig = {
+  type: 'water',
+  color: '#0e2b3f',
+  size: 80,
+  wave: 0.5,
+  fadeStart: 8,
+  fadeEnd: 32,
 }
 
 export const DEFAULT_LINEAR_FOG: LinearFogConfig = {

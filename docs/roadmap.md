@@ -1,6 +1,6 @@
 # geo — Product and Implementation Roadmap
 
-> **Product vision:** A blank canvas for constructing pristine, dreamlike CGI objects that breathe with loudness, recoil from transients, and move through stereo space—with one excellent optional starter scene and full-track MP4 export.
+> **Product vision:** A blank canvas for constructing uncanny, SGI-era CGI scenes that mix geometric forms with artificial nature and breathe with loudness, recoil from transients, and move through stereo space—with one excellent optional starter scene and full-track MP4 export.
 
 ## 1. Product Direction
 
@@ -37,10 +37,10 @@ A low-polygon chrome object floats above an infinite reflective floor. It rotate
 
 ### Visual principles
 
-- **Pristine digital surrealism:** simple objects in impossible but carefully composed worlds.
+- **Uncanny digital surrealism:** geometric forms and artificial nature (terrain, water) arranged in impossible but carefully composed worlds, spanning airy to dark twilight.
 - **Negative space:** sparse arrangements take priority over object count.
-- **Material character:** chrome, glossy plastic, matte surfaces, emissive accents, and wireframe.
-- **Computational simplicity:** low-polygon options, simple colored lights, stylized reflections, gradients, fog, and basic floors.
+- **Material character:** chrome, glossy plastic, matte surfaces, emissive accents, and wireframe, lit with hard, naive early-90s lighting.
+- **Model-bank forms:** platonic solids and classic primitives alongside terrain and water, rendered with low-polygon faceting and stylized reflections.
 - **Autonomous motion:** slow rotation, floating, orbiting, and camera drift exist independently of audio.
 - **Controlled finish:** clean antialiasing and selective bloom; bloom must not wash out the scene.
 
@@ -50,7 +50,9 @@ Heavy glitch, constant grain, aggressive pixelation, and impact distortion are e
 
 ### Reference interpretation
 
-**Silicon Dreams and Animation Tour** contribute sparse surreal environments, geometric artifacts, reflective surfaces, infinite floors, simple lighting, and slightly awkward computational motion. Low-poly forms and smooth chrome can coexist.
+**The Future Sound of London's "Lifeforms"** is the north-star reference: dark ambient gradients, chrome and wireframe forms, and uncanny hybrids of organic and synthetic geometry over water and terrain, lit with naive early-SGI lighting. It defines the target mood without imposing its fixed cinematic framing.
+
+**SGI demo reels** contribute the model-bank vocabulary: reflective floors, checkerboards, chrome spheres, platonic solids, and slightly awkward computational motion. Low-poly forms and smooth chrome can coexist.
 
 **Uncanny's Oneohtrix Point Never project** contributes the idea of systemic behavior: events can affect the whole scene, and reactions can change state rather than merely scaling an object. geo takes that systemic lesson without adopting its degraded interface aesthetic.
 
@@ -79,9 +81,10 @@ This model is preferable to exposing a node graph or a miniature Blender in the 
 
 ### Geometric forms
 
-The initial library should contain six polished choices:
+The initial library contains nine procedural choices:
 
 - Sphere or icosphere
+- Octahedron, dodecahedron, and tetrahedron (model-bank platonic solids)
 - Cube
 - Cone
 - Cylinder
@@ -90,7 +93,7 @@ The initial library should contain six polished choices:
 
 Form controls include scale, non-uniform proportions, geometry detail, flat/smooth shading, position, rotation, and optional wireframe treatment.
 
-Custom model importing, metaballs, and procedural mesh sculpting are deferred.
+Custom model importing, metaballs, and procedural mesh sculpting remain deferred. Platonic solids are procedural; teapot-class mesh imports stay out of scope until authorized.
 
 ### Materials
 
@@ -119,7 +122,11 @@ Stage controls:
 - Checkerboard floor
 - Perspective grid used selectively, not as a mandatory synthwave motif
 - Reflective floor
-- Floor height, scale, color, and fade distance
+- Procedural terrain (height, detail, color, fade)
+- Reflective water (ripple, color, fade)
+- Stage size, color, and fade distance
+
+Terrain and water are a first pass: seed-driven terrain generation and richer water surface (fresnel, animated normals) are planned improvements.
 
 World controls include two colored lights, ambient intensity, perspective/orthographic camera, camera orbit, field of view, and slow automatic camera drift.
 
@@ -213,7 +220,7 @@ The initial workspace presents two real actions:
 - **Blank scene**
 - **Load starter scene**
 
-The starter composition is a chrome torus above a softly reflective floor with one smaller emissive satellite and a pale cyan-to-lavender environment.
+The starter composition is a chrome torus and an emissive satellite above reflective water at dusk, with a wireframe dodecahedron as the model-bank hero form and a deep indigo-to-violet environment.
 
 Its performance demonstrates all initial signals:
 
@@ -335,7 +342,7 @@ Selected modules should be ported into this project; no shared package or monore
 
 ## 10. Milestones
 
-The project scaffold and documentation are initialized. **Milestones 1 and 2 are implemented and verified.** Milestone 3 is in progress. All behavior checkboxes below remain unchecked until implemented and verified.
+The project scaffold and documentation are initialized. **Milestones 1 and 2 are implemented and verified.** Milestone 3 is in progress under a reworked SGI-era art direction. All behavior checkboxes below remain unchecked until implemented and verified.
 
 ### Milestone 1 — Fixed Visual Study and Capture Spike
 
@@ -383,7 +390,7 @@ The project scaffold and documentation are initialized. **Milestones 1 and 2 are
 
 **Goal:** Make the toolkit expressive while preserving art-directed output.
 
-- [ ] Complete the six-primitive and five-material libraries.
+- [ ] Complete the nine-primitive and five-material libraries with procedural terrain and water stages (first pass implemented).
 - [ ] Add constrained seeded generation and selected-object mutation.
 - [ ] Add fullscreen preview and aspect-ratio controls.
 - [ ] Tune behaviors across quiet, loud, sparse, bass-heavy, mono, and wide-stereo tracks.

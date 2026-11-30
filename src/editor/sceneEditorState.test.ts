@@ -33,7 +33,7 @@ describe('scene editor state', () => {
       kind: 'starter',
     })
     expect(starter.mode).toBe('editing')
-    expect(starter.scene.objects).toHaveLength(2)
+    expect(starter.scene.objects).toHaveLength(3)
     expect(starter.selectedObjectId).toBe('object-1')
     expect(starter.isDirty).toBe(false)
   })
@@ -46,9 +46,9 @@ describe('scene editor state', () => {
       { type: 'patchSelected', patch: { transform: { position: [2, 2, 2] } } },
     )
 
-    expect(state.scene.objects).toHaveLength(3)
-    expect(state.selectedObjectId).toBe('object-3')
-    expect(state.scene.objects[2]?.transform.position).toEqual([2, 2, 2])
+    expect(state.scene.objects).toHaveLength(4)
+    expect(state.selectedObjectId).toBe('object-4')
+    expect(state.scene.objects[3]?.transform.position).toEqual([2, 2, 2])
     expect(state.isDirty).toBe(true)
   })
 
@@ -60,17 +60,18 @@ describe('scene editor state', () => {
       { type: 'duplicateSelected' },
     )
 
-    expect(state.selectedObjectId).toBe('object-4')
+    expect(state.selectedObjectId).toBe('object-5')
     expect(state.scene.objects.map((object) => object.id)).toEqual([
       'object-1',
       'object-2',
       'object-3',
       'object-4',
+      'object-5',
     ])
 
     const removed = sceneEditorReducer(state, { type: 'removeSelected' })
-    expect(removed.selectedObjectId).toBe('object-3')
-    expect(removed.scene.objects).toHaveLength(3)
+    expect(removed.selectedObjectId).toBe('object-4')
+    expect(removed.scene.objects).toHaveLength(4)
   })
 
   it('keeps editing open when the last object is removed', () => {
@@ -109,7 +110,7 @@ describe('scene editor state', () => {
       { type: 'confirmReplacement' },
     )
     expect(confirmed.mode).toBe('editing')
-    expect(confirmed.scene.objects).toHaveLength(2)
+    expect(confirmed.scene.objects).toHaveLength(3)
     expect(confirmed.selectedObjectId).toBe('object-1')
     expect(confirmed.isDirty).toBe(false)
     expect(confirmed.pendingReplacement).toBeNull()

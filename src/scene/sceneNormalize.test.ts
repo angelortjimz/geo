@@ -10,6 +10,8 @@ import {
   DEFAULT_OBJECT_MATERIAL,
   DEFAULT_OBJECT_MOTION,
   DEFAULT_OBJECT_REACTION,
+  DEFAULT_TERRAIN_FLOOR,
+  DEFAULT_WATER_FLOOR,
   DEFAULT_WIREFRAME_COLOR,
   DEFAULT_WIREFRAME_EMISSION,
 } from './sceneDefaults'
@@ -84,7 +86,14 @@ describe('scene normalization', () => {
   })
 
   it('accepts the expanded primitive and material libraries', () => {
-    for (const primitive of ['torusKnot', 'cone', 'cylinder'] as const) {
+    for (const primitive of [
+      'torusKnot',
+      'cone',
+      'cylinder',
+      'octahedron',
+      'dodecahedron',
+      'tetrahedron',
+    ] as const) {
       const object = normalizeObjectConfig({
         ...createObjectConfig(1),
         form: { ...DEFAULT_OBJECT_FORM, primitive },
@@ -160,6 +169,57 @@ describe('scene normalization', () => {
       color: '#fff',
       near: 50,
       far: 50.5,
+    })
+  })
+
+  it('normalizes terrain and water floors', () => {
+    const base = createBlankScene()
+    const terrain = normalizeSceneConfig({
+      ...base,
+      world: {
+        ...base.world,
+        floor: {
+          type: 'terrain',
+          color: 'nope',
+          size: -1,
+          height: 99,
+          detail: 1,
+          fadeStart: 50,
+          fadeEnd: 10,
+        },
+      },
+    })
+    expect(terrain.world.floor).toEqual({
+      type: 'terrain',
+      color: DEFAULT_TERRAIN_FLOOR.color,
+      size: 4,
+      height: 4,
+      detail: 8,
+      fadeStart: 50,
+      fadeEnd: 50.5,
+    })
+
+    const water = normalizeSceneConfig({
+      ...base,
+      world: {
+        ...base.world,
+        floor: {
+          type: 'water',
+          color: 'nope',
+          size: 500,
+          wave: 99,
+          fadeStart: 0,
+          fadeEnd: 0,
+        },
+      },
+    })
+    expect(water.world.floor).toEqual({
+      type: 'water',
+      color: DEFAULT_WATER_FLOOR.color,
+      size: 200,
+      wave: 1.5,
+      fadeStart: 0,
+      fadeEnd: 1,
     })
   })
 

@@ -2,13 +2,16 @@ import type { AspectRatioKind } from './aspectRatio'
 
 export type Vector3Tuple = readonly [number, number, number]
 
-export const SCENE_VERSION = 3
+export const SCENE_VERSION = 4
 
 export const PRIMITIVE_KINDS = [
   'torus',
   'torusKnot',
   'box',
   'icosahedron',
+  'octahedron',
+  'dodecahedron',
+  'tetrahedron',
   'cone',
   'cylinder',
 ] as const
@@ -19,7 +22,7 @@ export const MATERIAL_KINDS = ['chrome', 'plastic', 'matte', 'emissive', 'wirefr
 
 export type MaterialKind = (typeof MATERIAL_KINDS)[number]
 export type BackdropKind = 'solid' | 'gradient'
-export type FloorKind = 'none' | 'reflective' | 'checker'
+export type FloorKind = 'none' | 'reflective' | 'checker' | 'terrain' | 'water'
 export type FogKind = 'none' | 'linear'
 
 export const PRIMITIVE_LABELS: Record<PrimitiveKind, string> = {
@@ -27,8 +30,19 @@ export const PRIMITIVE_LABELS: Record<PrimitiveKind, string> = {
   torusKnot: 'Torus knot',
   box: 'Box',
   icosahedron: 'Icosphere',
+  octahedron: 'Octahedron',
+  dodecahedron: 'Dodecahedron',
+  tetrahedron: 'Tetrahedron',
   cone: 'Cone',
   cylinder: 'Cylinder',
+}
+
+export const FLOOR_LABELS: Record<FloorKind, string> = {
+  none: 'None',
+  reflective: 'Reflective',
+  checker: 'Checkerboard',
+  terrain: 'Terrain',
+  water: 'Water',
 }
 
 export const MATERIAL_LABELS: Record<MaterialKind, string> = {
@@ -130,7 +144,30 @@ export interface CheckerFloorConfig {
   readonly fadeEnd: number
 }
 
-export type FloorConfig = NoFloorConfig | ReflectiveFloorConfig | CheckerFloorConfig
+export interface TerrainFloorConfig {
+  readonly type: 'terrain'
+  readonly color: string
+  readonly size: number
+  /** Maximum vertical displacement of the procedural dunes. */
+  readonly height: number
+  /** Grid resolution; higher values produce finer, lower-poly-faceted terrain. */
+  readonly detail: number
+  readonly fadeStart: number
+  readonly fadeEnd: number
+}
+
+export interface WaterFloorConfig {
+  readonly type: 'water'
+  readonly color: string
+  readonly size: number
+  /** Ripple intensity for the stylized reflection disturbance. */
+  readonly wave: number
+  readonly fadeStart: number
+  readonly fadeEnd: number
+}
+
+export type FloorConfig =
+  NoFloorConfig | ReflectiveFloorConfig | CheckerFloorConfig | TerrainFloorConfig | WaterFloorConfig
 
 export interface NoFogConfig {
   readonly type: 'none'

@@ -3,8 +3,11 @@ import {
   BufferGeometry,
   ConeGeometry,
   CylinderGeometry,
+  DodecahedronGeometry,
   IcosahedronGeometry,
   MeshPhysicalMaterial,
+  OctahedronGeometry,
+  TetrahedronGeometry,
   TorusGeometry,
   TorusKnotGeometry,
 } from 'three'
@@ -57,6 +60,12 @@ export function createPrimitiveGeometry(form: FormConfig): BufferGeometry {
       return new BoxGeometry(1, 1, 1)
     case 'icosahedron':
       return new IcosahedronGeometry(1, Math.round(clamp(form.detail, 1, 4)))
+    case 'octahedron':
+      return new OctahedronGeometry(1, Math.round(clamp(form.detail, 1, 4)))
+    case 'dodecahedron':
+      return new DodecahedronGeometry(1, Math.round(clamp(form.detail, 1, 4)))
+    case 'tetrahedron':
+      return new TetrahedronGeometry(1, Math.round(clamp(form.detail, 1, 4)))
     case 'cone':
       return new ConeGeometry(0.9, 1.8, RADIAL_SEGMENTS[detailIndex(form.detail)], 1)
     case 'cylinder':
