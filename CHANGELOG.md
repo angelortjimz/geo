@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Replaced the local audio engine, feature extraction, and playback helpers with the shared `@angelortjimz/audio-engine` package.
+
 ### Added
 
 - Procedural platonic-solid primitives (octahedron, dodecahedron, tetrahedron) alongside the existing torus, torus knot, box, icosphere, cone, and cylinder.
