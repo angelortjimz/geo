@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@angelortjimz/audio-engine':
+        specifier: github:angelortjimz/audio-engine#v0.1.1
+        version: https://codeload.github.com/angelortjimz/audio-engine/tar.gz/275efc187404229e8fa021244b146cd5abc0cdd2
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -223,6 +226,10 @@ importers:
         version: 5.0.5(@types/node@26.6.6)(vite@8.3.5(@types/node@26.6.6))
 
 packages:
+
+  '@angelortjimz/audio-engine@https://codeload.github.com/angelortjimz/audio-engine/tar.gz/275efc187404229e8fa021244b146cd5abc0cdd2':
+    resolution: {gitHosted: true, integrity: sha512-a4lGmmD/XlC/wsPmuhzpfmyaFm1vTm4J+8UEODs695sAT+jBsG2Yk62zDlxWAwbHoNvKUStgtgTdoQfprqZDSQ==, tarball: https://codeload.github.com/angelortjimz/audio-engine/tar.gz/275efc187404229e8fa021244b146cd5abc0cdd2}
+    version: 0.1.1
 
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
@@ -1237,6 +1244,8 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@angelortjimz/audio-engine@https://codeload.github.com/angelortjimz/audio-engine/tar.gz/275efc187404229e8fa021244b146cd5abc0cdd2': {}
 
   '@babel/code-frame@7.29.7':
     dependencies:
